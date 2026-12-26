@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<title>Lojërat: Palermo</title>
+<meta name="description" content="Palermo party game in Albanian and Greek: add names, choose roles and pass the phone to reveal secret cards.">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f4fb;--surface:#fff;--ink:#15162b;--muted:#62657f;--soft:#e8e9f6;--accent:#4f46e5;--grad:linear-gradient(145deg,#4f46e5,#7c3aed 60%,#0e7490)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1022;--surface:#1b1d36;--ink:#f2f3ff;--muted:#a5a8c8;--soft:#2a2d4f;--accent:#a5b4fc}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1022;--surface:#1b1d36;--ink:#f2f3ff;--muted:#a5a8c8;--soft:#2a2d4f;--accent:#a5b4fc}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Manrope,system-ui,sans-serif}
+main{max-width:420px;margin:0 auto;padding:24px 20px}
+h1,h2{font-weight:800;letter-spacing:-.02em;margin:8px 0}
+h1{font-size:2.8rem}h2{font-size:2rem}
+p{color:var(--muted);margin:8px 0 18px}
+button,input{font:inherit;border:0;border-radius:999px;min-height:48px}
+button{cursor:pointer;background:var(--soft);color:var(--ink);font-weight:600;padding:8px 20px}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.main{width:100%;min-height:58px;background:var(--grad);color:#fff;font-size:1.15rem;margin-top:16px}
+.link{background:none;color:var(--muted);padding-left:0}
+.game{width:100%;aspect-ratio:4/5;border-radius:32px;background:var(--grad);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:28px}
+.game b{font-size:3rem;font-weight:800;line-height:1.1}
+.game em{font-style:normal;background:#ffffff30;border-radius:999px;padding:4px 14px;margin-bottom:auto}
+.row{display:flex;gap:10px;align-items:center}
+input{flex:1;min-width:0;background:var(--surface);color:var(--ink);padding:8px 20px}
+ul{list-style:none;padding:0;margin:16px 0}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface);border-radius:20px;padding:8px 8px 8px 14px;margin-bottom:8px;overflow-wrap:anywhere}
+li button{min-width:48px;padding:0}
+i{font-style:normal;flex:none;display:grid;place-content:center;width:36px;height:36px;border-radius:50%;background:var(--grad);color:#fff;font-weight:600}
+.num{min-width:2ch;text-align:center;font-weight:800}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--grad);transition:width .3s}
+.card{display:block;position:relative;width:100%;aspect-ratio:3/4;background:none;padding:0;border-radius:32px;perspective:1000px}
+.card:active:not(:disabled){transform:none}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s}
+.open .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:24px;border-radius:32px;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow-wrap:anywhere}
+.front{background:var(--grad);color:#fff}
+.back{background:var(--surface);color:var(--ink);transform:rotateY(180deg)}
+.who{font-size:2.4rem;font-weight:800}
+.q{display:grid;place-content:center;width:96px;height:96px;border-radius:50%;background:#ffffff2b;font-size:3rem}
+.role{font-size:2.6rem;font-weight:800;color:var(--accent)}
+.back.tint{color:#fff;background:radial-gradient(circle at 50% 55%,var(--c),#0e0b0c 78%);justify-content:space-between;gap:8px}
+.tint .role{color:var(--t);order:-1;font:700 1.9rem/1.15 Georgia,serif;text-transform:uppercase;text-align:center}
+.bad{--c:#9b1c1c;--t:#f2453d}
+.police{--c:#1f4e9e;--t:#6c9cf0}
+.room{--c:#8a7358;--t:#f3dfc2}
+.joker{--c:#66309a;--t:#b877f0}
+.snitch{--c:#8a6a10;--t:#efc04f}
+.mayor{--c:#6f6a68;--t:#e2d8d3}
+.kami{--c:#bd2a14;--t:#ff6a45}
+.citizen{--c:#17613a;--t:#74da9a}
+.mates{margin:0;text-align:center;font-weight:600;min-height:1.4em;white-space:pre-line}
+.center{text-align:center}
+@media (prefers-reduced-motion:reduce){.inner,.bar span{transition:none}}
+.gear{display:block;margin-left:auto}
+.lang button{width:100%;min-height:58px;margin-bottom:10px}
+.lang button[aria-pressed=true]{background:var(--grad);color:#fff}
+html{min-height:100%}
+body{background:radial-gradient(90% 50% at 100% 0,#7c3aed2e,transparent),radial-gradient(90% 50% at 0 100%,#0891b22e,transparent) var(--bg);background-repeat:no-repeat}
+section:not([hidden]),#list li:last-child{animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+button{transition:transform .15s,box-shadow .2s,background-color .2s}
+.main{box-shadow:0 10px 24px #4f46e555}
+.main:disabled{opacity:1;background:var(--soft);color:var(--muted);box-shadow:none}
+#next,#start{position:sticky;bottom:12px}
+.game{position:relative;overflow:hidden;box-shadow:0 20px 40px #4f46e54d}
+.game::after{content:"🎭";position:absolute;right:-10px;top:56px;font-size:9rem;opacity:.35;transform:rotate(12deg)}
+.game:hover{transform:translateY(-4px)}
+.gear::before{content:"⚙️ "}
+.link::before{content:"‹ "}
+input{box-shadow:0 0 0 2px var(--soft)}
+input:focus{box-shadow:0 0 0 3px var(--accent)}
+li{box-shadow:0 4px 14px #15162b12;border:2px solid transparent}
+li.on{border-color:var(--accent)}
+.face{box-shadow:0 18px 40px #0004}
+.front::before{content:"";position:absolute;inset:14px;border:2px solid #fff5;border-radius:22px}
+.q{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.icon{font-size:5rem;line-height:1.2}
+.bar{height:12px}
+.bar span{box-shadow:0 0 12px var(--accent)}
+#end::before{content:"🎉";display:block;font-size:5rem}
+@media (prefers-reduced-motion:reduce){section:not([hidden]),#list li:last-child,.q{animation:none}button{transition:none}}
+.game.art{aspect-ratio:auto;padding:0 0 18px;gap:14px;align-items:center;text-align:center;background:#140709;box-shadow:0 20px 40px #b9121255}
+.game.art::after{content:none}
+.art img{display:block;width:100%;border-radius:18%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+<button class="gear" data-go="settings">Cilësimet</button>
+<h1>Lojërat</h1>
+<p>Zgjidh një lojë dhe mblidh shoqërinë.</p>
+<button class="game art" data-go="names"><img src="icon-512.png" alt="Palermo"><span>Loja e roleve të fshehta</span></button>
+</section>
+
+<section id="settings" hidden>
+<button class="link" data-go="home">Kthehu</button>
+<h2>Cilësimet</h2>
+<p>Gjuha</p>
+<div class="lang"><button data-lang="sq">🇦🇱 Shqip</button><button data-lang="el">🇬🇷 Ελληνικά</button></div>
+</section>
+
+<section id="names" hidden>
+<button class="link" data-go="home">Kthehu</button>
+<h2>Kush po luan?</h2>
+<div class="row"><input id="name" maxlength="20" placeholder="Emri i lojtarit" aria-label="Emri i lojtarit" autocomplete="off"><button id="add">Shto</button></div>
+<ul id="list"></ul>
+<p id="hint" role="status"></p>
+<button class="main" id="next" data-go="roles">Vazhdo</button>
+</section>
+
+<section id="roles" hidden>
+<button class="link" data-go="names">Kthehu</button>
+<h2>Zgjidh rolet</h2>
+<p id="total"></p>
+<ul id="rolelist"></ul>
+<button class="main" id="start">Luaj</button>
+</section>
+
+<section id="play" hidden>
+<button class="link" data-go="roles">Anulo</button>
+<div class="bar"><span id="fill"></span></div>
+<p class="center" id="progress"></p>
+<button class="card" id="card"><span class="inner">
+<span class="face front"><span class="q">?</span><span class="who" id="who"></span></span>
+<span class="face back" id="back"><span class="who" id="who2"></span><span class="icon" id="icon" aria-hidden="true"></span><span class="role" id="role"></span><span class="mates" id="mates"></span></span>
+</span></button>
+<p class="center" id="tip" role="status"></p>
+</section>
+
+<section id="end" class="center" hidden>
+<h2>Të gjithë i panë rolet</h2>
+<p>Loja mund të fillojë.</p>
+<button class="main" id="again">Ndaj rolet përsëri</button>
+<button class="link" data-go="home">Kthehu te lojërat</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// key, label, card name, min, max, step
+const R=[['vrases','Vrasës','Vrasës',1,2,1],['polic','Policë','Polic',1,2,1],['shoke','Shokë dhome','Shok dhome',0,2,2],['xhoker','Xhoker','Xhoker',0,1,1],['spiun','Spiun','Spiun',0,1,1],['kryetar','Kryebashkiak','Kryebashkiak',0,1,1],['kamikaz','Kamikaz','Kamikaz',0,1,1]];
+const OPEN='Vrasës i dukshëm',HIDDEN='Vrasës i fshehtë';
+const TINT={'Vrasës':'bad',[OPEN]:'bad',[HIDDEN]:'bad','Polic':'police','Shok dhome':'room','Xhoker':'joker','Spiun':'snitch','Kryebashkiak':'mayor','Kamikaz':'kami','Qytetar':'citizen'}; // card colors
+const ICON={'Qytetar':'🙂','Vrasës':'🗡️','Polic':'👮','Shok dhome':'🏠','Xhoker':'🃏','Spiun':'🕵️','Kryebashkiak':'🎩','Kamikaz':'💥'};
+ICON[OPEN]=ICON[HIDDEN]=ICON['Vrasës'];
+const names=[],cfg={};
+const reset=()=>R.forEach(r=>cfg[r[0]]=r[3]);
+const citizens=()=>names.length-R.reduce((s,r)=>s+cfg[r[0]],0);
+let order=[],deck=[],i=0,open=false,last=0;
+reset();
+
+let lang='sq';
+const EL={'Lojërat':'Παιχνίδια','Zgjidh një lojë dhe mblidh shoqërinë.':'Διάλεξε ένα παιχνίδι και μάζεψε την παρέα.','5+ lojtarë':'5+ παίκτες','Palermo':'Παλέρμο','Loja e roleve të fshehta':'Το παιχνίδι των κρυφών ρόλων','Cilësimet':'Ρυθμίσεις','Gjuha':'Γλώσσα','Kthehu':'Πίσω','Kush po luan?':'Ποιοι παίζουν;','Emri i lojtarit':'Όνομα παίκτη','Shto':'Προσθήκη','Vazhdo':'Συνέχεια','Zgjidh rolet':'Διάλεξε ρόλους','Luaj':'Παίξε','Anulo':'Ακύρωση','Të gjithë i panë rolet':'Όλοι είδαν τον ρόλο τους','Loja mund të fillojë.':'Το παιχνίδι μπορεί να αρχίσει.','Ndaj rolet përsëri':'Μοίρασε ξανά τους ρόλους','Kthehu te lojërat':'Πίσω στα παιχνίδια','Qytetarë':'Πολίτες','Vrasës':'Δολοφόνοι','Policë':'Αστυνομικοί','Shokë dhome':'Συγκάτοικοι','Xhoker':'Τζόκερ','Spiun':'Ρουφιάνος','Kryebashkiak':'Δήμαρχος','Kamikaz':'Καμικάζι'};
+const CARD={'Vrasës i dukshëm':'Φανερός δολοφόνος','Vrasës i fshehtë':'Κρυφός δολοφόνος','Qytetar':'Πολίτης','Vrasës':'Δολοφόνος','Polic':'Αστυνομικός','Shok dhome':'Συγκάτοικος','Xhoker':'Τζόκερ','Spiun':'Ρουφιάνος','Kryebashkiak':'Δήμαρχος','Kamikaz':'Καμικάζι'};
+const L=(sq,gr)=>lang==='el'?gr:sq;
+const t=sq=>L(sq,EL[sq]||sq);
+const texts=[],walk=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);
+while(walk.nextNode()){const n=walk.currentNode;if(EL[n.nodeValue])texts.push([n,n.nodeValue])}
+function setLang(l){
+  lang=l==='el'?'el':'sq';
+  document.documentElement.lang=lang;
+  texts.forEach(([n,sq])=>n.nodeValue=t(sq));
+  $('name').placeholder=t('Emri i lojtarit');
+  $('name').setAttribute('aria-label',t('Emri i lojtarit'));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  try{localStorage.setItem('lang',lang)}catch(e){}
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+let saved='sq';try{saved=localStorage.getItem('lang')}catch(e){}
+setLang(saved);
+
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function go(id){
+  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
+  if(id==='names')drawNames();
+  if(id==='roles'){if(citizens()<0)reset();drawRoles()}
+  scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+function drawNames(msg){
+  $('list').replaceChildren(...names.map((n,k)=>{
+    const li=el('li'),who=el('div',undefined,'row'),x=el('button','✕');
+    who.append(el('i',n[0].toUpperCase()),el('span',n));
+    x.setAttribute('aria-label',L('Hiq ','Αφαίρεση ')+n);
+    x.onclick=()=>{names.splice(k,1);drawNames()};
+    li.append(who,x);return li;
+  }));
+  const left=5-names.length;
+  $('hint').textContent=msg||(left>0?(left===1?L('Duhet edhe 1 lojtar.','Χρειάζεται ακόμα 1 παίκτης.'):L('Duhen edhe '+left+' lojtarë.','Χρειάζονται ακόμα '+left+' παίκτες.')):names.length+L(' lojtarë. Mund të vazhdosh.',' παίκτες. Μπορείς να συνεχίσεις.'));
+  $('next').disabled=left>0;
+}
+function addName(){
+  const v=$('name').value.trim();
+  if(!v)return;
+  if(names.some(n=>n.toLowerCase()===v.toLowerCase()))return drawNames(L('Ky emër është shtuar tashmë.','Αυτό το όνομα υπάρχει ήδη.'));
+  names.push(v);$('name').value='';$('name').focus();drawNames();
+}
+$('add').onclick=addName;
+$('name').onkeydown=e=>{if(e.key==='Enter')addName()};
+
+function drawRoles(){
+  $('total').textContent=names.length+L(' lojtarë. Qytetarët plotësohen vetë.',' παίκτες. Οι πολίτες συμπληρώνονται αυτόματα.');
+  const first=el('li');first.style.minHeight='64px';
+  first.append(el('span','🙂 '+t('Qytetarë')),el('span',citizens(),'num'));
+  first.lastChild.style.marginRight='66px';
+  $('rolelist').replaceChildren(first,...R.map(([key,label,card,min,max,step])=>{
+    const li=el('li'),row=el('div',undefined,'row');
+    const btn=(sign,d,off)=>{const b=el('button',sign);b.disabled=off;b.setAttribute('aria-label',(d>0?L('Shto ','Περισσότεροι: '):L('Pakëso ','Λιγότεροι: '))+t(label));b.onclick=()=>{cfg[key]+=d;drawRoles()};return b};
+    row.append(btn('−',-step,cfg[key]<=min),el('span',cfg[key],'num'),btn('+',step,cfg[key]>=max||citizens()<step));
+    li.append(el('span',ICON[card]+' '+t(label)),row);if(cfg[key])li.className='on';return li;
+  }));
+}
+
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function deal(){
+  const roles=Array(citizens()).fill('Qytetar');
+  R.forEach(r=>{for(let k=0;k<cfg[r[0]];k++)roles.push(r[2])});
+  if(cfg.vrases===2)roles.splice(roles.indexOf('Vrasës'),2,OPEN,HIDDEN);
+  order=shuffle([...names]);deck=shuffle(roles);i=0;open=false;
+  $('who2').textContent=$('role').textContent=$('icon').textContent=$('mates').textContent='';$('back').className='face back';
+  go('play');drawCard();
+}
+// what this player is allowed to know about the others
+function info(){
+  const me=deck[i],K=['Vrasës',OPEN,HIDDEN];
+  const line=(sq,gr,roles)=>{const n=order.filter((x,k)=>k!==i&&roles.includes(deck[k])).join(', ');return n?L(sq,gr)+': '+n:''};
+  let a=[];
+  if(K.includes(me))a=[line('Vrasësi tjetër','Ο άλλος δολοφόνος',K),me===OPEN?L('Policia të njeh.','Η αστυνομία σε ξέρει.'):''];
+  if(me==='Polic')a=[line('Polici tjetër','Ο άλλος αστυνομικός',['Polic']),line('Vrasësi i dukshëm','Ο φανερός δολοφόνος',[OPEN])];
+  if(me==='Shok dhome')a=[line('Shoku i dhomës','Ο συγκάτοικός σου',['Shok dhome'])];
+  return a.filter(Boolean).join('\n');
+}
+function drawCard(){
+  $('card').classList.toggle('open',open);
+  $('who').textContent=order[i];
+  if(open){
+    $('who2').textContent=order[i];$('role').textContent=L(deck[i],CARD[deck[i]]);$('icon').textContent=ICON[deck[i]];$('mates').textContent=info();
+    $('back').className='face back'+(TINT[deck[i]]?' tint '+TINT[deck[i]]:'');
+  }
+  $('fill').style.width=(i/order.length*100)+'%';
+  $('progress').textContent=L('Lojtari ','Παίκτης ')+(i+1)+L(' nga ',' από ')+order.length;
+  $('tip').textContent=open?L('Prek përsëri për ta fshehur.','Πάτα ξανά για να τον κρύψεις.'):L('Jepja telefonin këtij lojtari. Prek kartën për të parë rolin.','Δώσε το κινητό σε αυτόν τον παίκτη. Πάτα την κάρτα για να δεις τον ρόλο.');
+}
+$('card').onclick=()=>{
+  if(Date.now()-last<600)return; // stops a double tap from skipping a player
+  last=Date.now();
+  if(open){i++;open=false;if(i>=order.length)return go('end')}
+  else open=true;
+  drawCard();
+};
+$('start').onclick=deal;
+$('again').onclick=deal;
+</script>
+</body>
+</html>
