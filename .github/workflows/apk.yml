@@ -1,0 +1,87 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+      - name: Create the Android project
+        run: |
+          M=apk/app/src/main
+          mkdir -p $M/assets $M/res/drawable $M/java/com/lojerat/palermo
+          cp index.html icon-*.png $M/assets/
+          cp icon-512.png $M/res/drawable/icon.png
+          cat > apk/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          EOF
+          cat > apk/app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.7.3' }
+          android {
+              namespace 'com.lojerat.palermo'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.lojerat.palermo'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          EOF
+          cat > $M/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application android:label="Palermo" android:icon="@drawable/icon"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true"
+                      android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > $M/java/com/lojerat/palermo/MainActivity.java <<'EOF'
+          package com.lojerat.palermo;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+
+          public class MainActivity extends Activity {
+              @Override
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  WebView web = new WebView(this);
+                  web.getSettings().setJavaScriptEnabled(true);
+                  web.getSettings().setDomStorageEnabled(true);
+                  web.loadUrl("file:///android_asset/index.html");
+                  setContentView(web);
+              }
+
+              // Back hides the app instead of closing it, so a game is not lost
+              @Override
+              public void onBackPressed() {
+                  moveTaskToBack(true);
+              }
+          }
+          EOF
+      - run: gradle -p apk assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Palermo-APK
+          path: apk/app/build/outputs/apk/debug/app-debug.apk
